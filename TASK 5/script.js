@@ -1,5 +1,7 @@
 let tasks =
-JSON.parse(localStorage.getItem("tasks")) || [];
+(JSON.parse(localStorage.getItem("tasks")) || []).map(task =>
+    typeof task === 'string' ? {text: task, completed: false} : task
+).filter(task => typeof task?.text === 'string');
 
 const taskInput =
 document.getElementById("taskInput");
@@ -75,7 +77,8 @@ task => !task.completed
 );
 }
 
-filteredTasks.forEach((task,index)=>{
+filteredTasks.forEach(task=>{
+const index = tasks.indexOf(task);
 
 const li =
 document.createElement("li");
@@ -84,27 +87,17 @@ if(task.completed){
 li.classList.add("completed");
 }
 
-li.innerHTML = `
-
-<span>${task.text}</span>
-
-<div class="actions">
-
-<button onclick="toggleTask(${index})">
-✓
-</button>
-
-<button onclick="editTask(${index})">
-Edit
-</button>
-
-<button onclick="deleteTask(${index})">
-Delete
-</button>
-
-</div>
-
-`;
+const label = document.createElement('span');
+label.textContent = task.text;
+const actions = document.createElement('div');
+actions.className = 'actions';
+for (const [name, handler] of [['✓', toggleTask], ['Edit', editTask], ['Delete', deleteTask]]) {
+    const button = document.createElement('button');
+    button.textContent = name;
+    button.addEventListener('click', () => handler(index));
+    actions.append(button);
+}
+li.append(label, actions);
 
 taskList.appendChild(li);
 
@@ -124,7 +117,7 @@ function addTask() {
         completed: false
     });
 
-    console.log(tasks); // Debug
+
 
     saveTasks();
     renderTasks();
