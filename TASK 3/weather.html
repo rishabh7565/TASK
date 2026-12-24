@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://geocoding-api.open-meteo.com https://api.open-meteo.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Weather Page</title>
 <link rel="stylesheet" href="weather.css">
 </head>
@@ -12,7 +14,7 @@
 
     <div class="search-box">
         <input type="text" id="city" placeholder="Enter City Name">
-        <button onclick="getWeather()">🔍</button>
+        <button id="search" aria-label="Search weather">🔍</button>
     </div>
 
     <div class="weather-box" id="result">
@@ -26,13 +28,13 @@
         <div class="details">
 
             <div class="info-box">
-                <span><img src="https://thumbs.dreamstime.com/b/humidity-icon-bold-outline-design-editable-stroke-width-vector-illustration-humidity-icon-251289339.jpg" alt=""></span>
+                
                 <h3 id="humidity"></h3>
                 <p>Humidity</p>
             </div>
 
             <div class="info-box">
-                <span><img src="https://png.pngtree.com/png-vector/20190411/ourmid/pngtree-vector-wind-icon-png-image_925468.jpg" alt=""></span>
+                
                 <h3 id="wind"></h3>
                 <p>Wind Speed</p>
             </div>
@@ -42,7 +44,7 @@
     </div>
 
 </div>
-<footer> &copy; RISHABH PAL <footer></footer>
+<footer>&copy; RISHABH PAL · <a href="https://open-meteo.com/">Weather data by Open-Meteo</a> · Locations by <a href="https://www.geonames.org/">GeoNames</a></footer>
 <script src="script.js"></script>
 </body>
 </html>
