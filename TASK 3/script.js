@@ -57,51 +57,54 @@ function nextQuestion(){
     }
 }
 
-loadQuestion();
+if (document.getElementById("question")) loadQuestion();
 function goPage(){
     window.location.href = "weather.html";
 }
 
-async function getWeather(){
+function weatherLabel(code) {
+    if (code === 0) return "Clear";
+    if (code <= 3) return "Cloudy";
+    if (code <= 48) return "Fog";
+    if (code <= 57) return "Drizzle";
+    if (code <= 67 || (code >= 80 && code <= 82)) return "Rain";
+    if (code <= 86) return "Snow";
+    return "Thunderstorm";
+}
 
-    const city = document.getElementById("city").value;
-    const apiKey = "REDACTED";
-
-    if(city.trim() === ""){
-        alert("Please enter city name");
+async function getWeather() {
+    const city = document.getElementById("city").value.trim();
+    if (city.length < 2 || city.length > 100) {
+        alert("Enter a city name (2 to 100 characters).");
         return;
     }
-
-    const url =
-    `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
-
-    try{
-
-        const response = await fetch(url);
-        const data = await response.json();
-
-        if(data.cod == 200){
-
-            document.getElementById("temp").innerText =
-            Math.round(data.main.temp) + "°C";
-
-            document.getElementById("cityName").innerText =
-            data.name;
-
-            document.getElementById("condition").innerText =
-            data.weather[0].main;
-
-            document.getElementById("humidity").innerText =
-            data.main.humidity + "%";
-
-            document.getElementById("wind").innerText =
-            data.wind.speed + " km/h";
-
-        }else{
-            alert("City not found!");
-        }
-
-    }catch(error){
-        alert("Error fetching weather data!");
+    try {
+        const search = new URL("https://geocoding-api.open-meteo.com/v1/search");
+        search.searchParams.set("name", city);
+        search.searchParams.set("count", "1");
+        const locations = await fetch(search);
+        if (!locations.ok) throw new Error("Location lookup failed");
+        const place = (await locations.json()).results?.[0];
+        if (!place) return alert("City not found!");
+        const forecast = new URL("https://api.open-meteo.com/v1/forecast");
+        forecast.search = new URLSearchParams({
+            latitude: place.latitude, longitude: place.longitude,
+            current: "temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m",
+            wind_speed_unit: "kmh"
+        });
+        const response = await fetch(forecast);
+        if (!response.ok) throw new Error("Forecast unavailable");
+        const {current: data} = await response.json();
+        if (![data.temperature_2m, data.relative_humidity_2m, data.weather_code,
+            data.wind_speed_10m].every(Number.isFinite)) throw new Error("Incomplete data");
+        document.getElementById("temp").textContent = Math.round(data.temperature_2m) + "°C";
+        document.getElementById("cityName").textContent = place.name;
+        document.getElementById("condition").textContent = weatherLabel(data.weather_code);
+        document.getElementById("humidity").textContent = data.relative_humidity_2m + "%";
+        document.getElementById("wind").textContent = data.wind_speed_10m + " km/h";
+    } catch {
+        alert("Unable to fetch weather. Try again later.");
     }
 }
+
+document.getElementById("search")?.addEventListener("click", getWeather);
