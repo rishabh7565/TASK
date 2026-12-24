@@ -13,10 +13,11 @@ tasks.forEach((task,index)=>{
 
 const li = document.createElement("li");
 
-li.innerHTML = `
-${task}
-<button onclick="deleteTask(${index})">Delete</button>
-`;
+li.append(document.createTextNode(String(task)));
+const remove = document.createElement('button');
+remove.textContent = 'Delete';
+remove.addEventListener('click', () => deleteTask(index));
+li.append(remove);
 
 taskList.appendChild(li);
 
